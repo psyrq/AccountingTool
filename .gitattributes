@@ -1,0 +1,15 @@
+# 统一换行，避免 Windows/Linux 协作时整文件 diff
+* text=auto eol=lf
+
+# Windows 脚本必须保留 CRLF，否则可能执行异常
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 二进制文件，禁止文本转换与合并
+*.db binary
+*.sqlite3 binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
