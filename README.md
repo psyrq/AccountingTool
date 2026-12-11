@@ -37,6 +37,33 @@ ruff format .                # 格式化
 alembic upgrade head         # 手动升级数据库结构
 ```
 
+### 用工作区自带的工具链
+
+本机没有全局 Python / Git，工具放在工作区的 `.tools/` 里（便携版，免安装）：
+
+| 工具 | 位置 | 版本 |
+|---|---|---|
+| Python | `.venv`（由 LTS 运行时创建的虚拟环境） | 3.12 |
+| Git（MinGit） | `.tools/git/cmd/git.exe` | 2.56.1 |
+
+一次性把 PATH 配好：
+
+```powershell
+# cmd.exe
+call scripts\dev.cmd
+
+# PowerShell（需允许执行脚本）
+. .\scripts\dev.ps1
+```
+
+如果 PowerShell 报「禁止运行脚本」，用免策略的一行替代：
+
+```powershell
+$env:Path = "$PWD\..\.tools\git\cmd;$PWD\.venv\Scripts;$env:Path"
+```
+
+> `.tools`、`.venv` 都在工作区里，不进版本库；换机器需要重新安装/重建。
+
 ## 数据放在哪
 
 程序目录和数据目录严格分离，覆盖安装或卸载都不影响账目：
