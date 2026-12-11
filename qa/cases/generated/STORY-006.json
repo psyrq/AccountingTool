@@ -1,0 +1,141 @@
+{
+  "story": "STORY-006",
+  "count": 2,
+  "cases": [
+    {
+      "id": "SC-006-01",
+      "scenario_id": "SC-006-01",
+      "story": "STORY-006",
+      "title": "多次调用后数据持续累积",
+      "tags": [
+        "smoke",
+        "persistence"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "第一次记账 10 元",
+          "cmd": "expense add --amount 10 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "transaction.id": 1
+          }
+        },
+        {
+          "desc": "第二次记账 20 元",
+          "cmd": "expense add --amount 20 --date 2026-12-02 --account 现金 --category 餐饮",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "transaction.id": 2
+          }
+        },
+        {
+          "desc": "账目累计两条",
+          "cmd": "tx list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 2,
+            "transactions.0.amount_cents": 2000
+          }
+        },
+        {
+          "desc": "余额是两笔之和",
+          "cmd": "balance --account 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "balance": "-30.00",
+            "balance_cents": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-006-02",
+      "scenario_id": "SC-006-02",
+      "story": "STORY-006",
+      "title": "不同数据目录互相隔离",
+      "tags": [
+        "isolation"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "在默认目录创建账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "account.id": 1
+          }
+        },
+        {
+          "desc": "默认目录能查到该账户",
+          "cmd": "account list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1
+          }
+        },
+        {
+          "desc": "切换到另一个数据目录",
+          "cmd": "account list",
+          "expect_exit": 0,
+          "dir": "alt",
+          "expect": {
+            "ok": true,
+            "count": 0
+          }
+        },
+        {
+          "desc": "在另一个目录里新建账户，id 从 1 重新开始",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "alt",
+          "expect": {
+            "ok": true,
+            "account.id": 1
+          }
+        },
+        {
+          "desc": "回到默认目录，仍然只有原来的账户",
+          "cmd": "account list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1
+          }
+        }
+      ]
+    }
+  ]
+}

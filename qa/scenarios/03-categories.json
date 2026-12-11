@@ -1,0 +1,59 @@
+{
+  "story": "STORY-003",
+  "scenarios": [
+    {
+      "id": "SC-003-01",
+      "title": "同名分类可在两个方向共存",
+      "design": "AC-1 / AC-3：唯一约束是 (name, kind)，按方向过滤各自只有一条",
+      "given": ["全新数据目录"],
+      "tags": ["smoke"],
+      "steps": [
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect": { "ok": true, "category.kind": "expense" }
+        },
+        {
+          "desc": "创建收入分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind income",
+          "expect": { "ok": true, "category.kind": "income" }
+        },
+        {
+          "desc": "按支出方向过滤",
+          "cmd": "category list --kind expense",
+          "expect": { "ok": true, "count": 1, "categories.0.kind": "expense" }
+        },
+        {
+          "desc": "按收入方向过滤",
+          "cmd": "category list --kind income",
+          "expect": { "ok": true, "count": 1, "categories.0.kind": "income" }
+        }
+      ]
+    },
+    {
+      "id": "SC-003-02",
+      "title": "同方向重复分类被拒绝",
+      "design": "AC-2：同名同方向的分类只能有一个",
+      "given": ["已存在支出分类「餐饮」"],
+      "tags": ["negative"],
+      "steps": [
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "再次创建同名同方向分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 2,
+          "expect": { "ok": false, "error_code": "VALIDATION" }
+        },
+        {
+          "desc": "确认支出分类仍只有一条",
+          "cmd": "category list --kind expense",
+          "expect": { "ok": true, "count": 1 }
+        }
+      ]
+    }
+  ]
+}

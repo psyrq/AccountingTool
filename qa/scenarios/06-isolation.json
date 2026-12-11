@@ -1,0 +1,72 @@
+{
+  "story": "STORY-006",
+  "scenarios": [
+    {
+      "id": "SC-006-01",
+      "title": "多次调用后数据持续累积",
+      "design": "AC-1 / AC-3：每次调用都是独立进程，数据靠数据库持久化；重复初始化不应失败",
+      "given": ["同一数据目录连续执行三条命令"],
+      "tags": ["smoke", "persistence"],
+      "steps": [
+        { "desc": "创建现金账户", "cmd": "account add --name 现金", "expect": { "ok": true } },
+        { "desc": "创建支出分类「餐饮」", "cmd": "category add --name 餐饮 --kind expense", "expect": { "ok": true } },
+        {
+          "desc": "第一次记账 10 元",
+          "cmd": "expense add --amount 10 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect": { "ok": true, "transaction.id": 1 }
+        },
+        {
+          "desc": "第二次记账 20 元",
+          "cmd": "expense add --amount 20 --date 2026-12-02 --account 现金 --category 餐饮",
+          "expect": { "ok": true, "transaction.id": 2 }
+        },
+        {
+          "desc": "账目累计两条",
+          "cmd": "tx list",
+          "expect": { "ok": true, "count": 2, "transactions.0.amount_cents": 2000 }
+        },
+        {
+          "desc": "余额是两笔之和",
+          "cmd": "balance --account 现金",
+          "expect": { "ok": true, "balance": "-30.00", "balance_cents": -3000 }
+        }
+      ]
+    },
+    {
+      "id": "SC-006-02",
+      "title": "不同数据目录互相隔离",
+      "design": "AC-2：主目录写入的账户，在另一个数据目录里不可见",
+      "given": ["用例内准备两个独立数据目录"],
+      "tags": ["isolation"],
+      "steps": [
+        {
+          "desc": "在默认目录创建账户",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true, "account.id": 1 }
+        },
+        {
+          "desc": "默认目录能查到该账户",
+          "cmd": "account list",
+          "expect": { "ok": true, "count": 1 }
+        },
+        {
+          "desc": "切换到另一个数据目录",
+          "dir": "alt",
+          "cmd": "account list",
+          "expect": { "ok": true, "count": 0 }
+        },
+        {
+          "desc": "在另一个目录里新建账户，id 从 1 重新开始",
+          "dir": "alt",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true, "account.id": 1 }
+        },
+        {
+          "desc": "回到默认目录，仍然只有原来的账户",
+          "cmd": "account list",
+          "expect": { "ok": true, "count": 1 }
+        }
+      ]
+    }
+  ]
+}

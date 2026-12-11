@@ -1,0 +1,101 @@
+{
+  "story": "STORY-005",
+  "scenarios": [
+    {
+      "id": "SC-005-01",
+      "title": "月度收支汇总",
+      "design": "AC-1 / AC-2：三笔支出、一笔收入，校验合计与分类排序",
+      "given": ["12 月内：餐饮 30、餐饮 20、交通 10，工资 1000"],
+      "tags": ["smoke", "report"],
+      "steps": [
+        { "desc": "创建现金账户", "cmd": "account add --name 现金", "expect": { "ok": true } },
+        { "desc": "创建支出分类「餐饮」", "cmd": "category add --name 餐饮 --kind expense", "expect": { "ok": true } },
+        { "desc": "创建支出分类「交通」", "cmd": "category add --name 交通 --kind expense", "expect": { "ok": true } },
+        { "desc": "创建收入分类「工资」", "cmd": "category add --name 工资 --kind income", "expect": { "ok": true } },
+        {
+          "desc": "12-01 餐饮 30",
+          "cmd": "expense add --amount 30 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "12-02 餐饮 20",
+          "cmd": "expense add --amount 20 --date 2026-12-02 --account 现金 --category 餐饮",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "12-03 交通 10",
+          "cmd": "expense add --amount 10 --date 2026-12-03 --account 现金 --category 交通",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "12-04 工资 1000",
+          "cmd": "income add --amount 1000 --date 2026-12-04 --account 现金 --category 工资",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "汇总 12 月",
+          "cmd": "summary --start 2026-12-01 --end 2026-12-31",
+          "expect": {
+            "ok": true,
+            "income": "1000.00",
+            "expense": "60.00",
+            "net": "940.00",
+            "by_category.餐饮": "50.00",
+            "by_category.交通": "10.00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-005-02",
+      "title": "区间外的账目不计入汇总",
+      "design": "AC-3：闭区间统计，跨月数据只算指定区间",
+      "given": ["12 月餐饮 60 元，次年 1 月餐饮 99 元"],
+      "tags": ["report"],
+      "steps": [
+        { "desc": "创建现金账户", "cmd": "account add --name 现金", "expect": { "ok": true } },
+        { "desc": "创建支出分类「餐饮」", "cmd": "category add --name 餐饮 --kind expense", "expect": { "ok": true } },
+        {
+          "desc": "12-01 餐饮 30",
+          "cmd": "expense add --amount 30 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "12-31 餐饮 30",
+          "cmd": "expense add --amount 30 --date 2026-12-31 --account 现金 --category 餐饮",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "次年 01-05 餐饮 99",
+          "cmd": "expense add --amount 99 --date 2027-01-05 --account 现金 --category 餐饮",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "只汇总 12 月",
+          "cmd": "summary --start 2026-12-01 --end 2026-12-31",
+          "expect": { "ok": true, "expense": "60.00", "net": "-60.00", "by_category.餐饮": "60.00" }
+        },
+        {
+          "desc": "汇总 1 月",
+          "cmd": "summary --start 2027-01-01 --end 2027-01-31",
+          "expect": { "ok": true, "expense": "99.00", "net": "-99.00" }
+        }
+      ]
+    },
+    {
+      "id": "SC-005-03",
+      "title": "非法汇总区间被拒绝",
+      "design": "AC-4：开始日期晚于结束日期",
+      "given": ["任意数据目录"],
+      "tags": ["negative"],
+      "steps": [
+        {
+          "desc": "开始时间晚于结束时间",
+          "cmd": "summary --start 2026-12-31 --end 2026-12-01",
+          "expect_exit": 2,
+          "expect": { "ok": false, "error_code": "VALIDATION" }
+        }
+      ]
+    }
+  ]
+}

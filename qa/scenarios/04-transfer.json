@@ -1,0 +1,74 @@
+{
+  "story": "STORY-004",
+  "scenarios": [
+    {
+      "id": "SC-004-01",
+      "title": "转账在账户间对冲且不计收支",
+      "design": "AC-1 / AC-2：转出为负、转入为正、两边等额；汇总里收入支出都是 0.00",
+      "given": ["账户「现金」与「工资卡」均已创建"],
+      "tags": ["smoke", "money"],
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "创建工资卡账户",
+          "cmd": "account add --name 工资卡 --kind bank",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "从工资卡取现 100 元",
+          "cmd": "transfer --amount 100 --date 2026-12-05 --from 工资卡 --to 现金 --note 取现",
+          "expect": {
+            "ok": true,
+            "transaction.kind": "transfer",
+            "transaction.amount": "100.00",
+            "transaction.note": "取现"
+          }
+        },
+        {
+          "desc": "工资卡余额减少 100",
+          "cmd": "balance --account 工资卡",
+          "expect": { "ok": true, "balance": "-100.00", "balance_cents": -10000 }
+        },
+        {
+          "desc": "现金余额增加 100",
+          "cmd": "balance --account 现金",
+          "expect": { "ok": true, "balance": "100.00", "balance_cents": 10000 }
+        },
+        {
+          "desc": "转账不计入收支统计",
+          "cmd": "summary --start 2026-12-01 --end 2026-12-31",
+          "expect": { "ok": true, "income": "0.00", "expense": "0.00", "net": "0.00" }
+        }
+      ]
+    },
+    {
+      "id": "SC-004-02",
+      "title": "转给自己被拒绝",
+      "design": "AC-3：转出与转入必须是不同账户",
+      "given": ["账户「现金」已创建"],
+      "tags": ["negative"],
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "从现金转到现金",
+          "cmd": "transfer --amount 10 --date 2026-12-05 --from 现金 --to 现金",
+          "expect_exit": 2,
+          "expect": { "ok": false, "error_code": "VALIDATION" }
+        },
+        {
+          "desc": "确认没有产生账目",
+          "cmd": "tx list",
+          "expect": { "ok": true, "count": 0 }
+        }
+      ]
+    }
+  ]
+}

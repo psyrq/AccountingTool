@@ -22,7 +22,12 @@ AmountInput = str | int | Money
 
 
 def _as_money(amount: AmountInput) -> Money:
-    return amount if isinstance(amount, Money) else Money.from_yuan(amount)
+    if isinstance(amount, Money):
+        return amount
+    try:
+        return Money.from_yuan(amount)
+    except ValueError as exc:  # 例如 "abc"、"1.2.3" 这类无法解析的输入
+        raise ValidationError(f"金额不合法：{amount!r}") from exc
 
 
 @dataclass(frozen=True, slots=True)

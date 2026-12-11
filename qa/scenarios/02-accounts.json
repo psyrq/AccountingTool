@@ -1,0 +1,85 @@
+{
+  "story": "STORY-002",
+  "scenarios": [
+    {
+      "id": "SC-002-01",
+      "title": "创建并列出多个账户",
+      "design": "AC-1 / AC-2：账户按创建顺序返回，类型被正确保存",
+      "given": ["全新数据目录"],
+      "tags": ["smoke"],
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true, "account.kind": "cash", "account.id": 1 }
+        },
+        {
+          "desc": "创建银行卡账户",
+          "cmd": "account add --name 招行卡 --kind bank",
+          "expect": { "ok": true, "account.kind": "bank", "account.id": 2 }
+        },
+        {
+          "desc": "列出账户",
+          "cmd": "account list",
+          "expect": {
+            "ok": true,
+            "count": 2,
+            "accounts.0.name": "现金",
+            "accounts.1.name": "招行卡",
+            "accounts.1.kind": "bank"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-002-02",
+      "title": "重复创建同名账户被拒绝",
+      "design": "AC-3：账户名唯一，重复创建返回 VALIDATION",
+      "given": ["已存在账户「现金」"],
+      "tags": ["negative"],
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "再次创建同名账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 2,
+          "expect": { "ok": false, "error_code": "VALIDATION" }
+        },
+        {
+          "desc": "确认账户只有一个",
+          "cmd": "account list",
+          "expect": { "ok": true, "count": 1 }
+        }
+      ]
+    },
+    {
+      "id": "SC-002-03",
+      "title": "引用不存在的账户被拒绝",
+      "design": "AC-4：账户不存在时返回 NOT_FOUND，且不产生脏数据",
+      "given": ["数据目录中没有任何账户"],
+      "tags": ["negative"],
+      "steps": [
+        {
+          "desc": "创建支出分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect": { "ok": true }
+        },
+        {
+          "desc": "用不存在的账户记账",
+          "cmd": "expense add --amount 10 --date 2026-12-01 --account 不存在的卡 --category 餐饮",
+          "expect_exit": 3,
+          "expect": { "ok": false, "error_code": "NOT_FOUND" }
+        },
+        {
+          "desc": "确认没有账目写入",
+          "cmd": "tx list",
+          "expect": { "ok": true, "count": 0 }
+        }
+      ]
+    }
+  ]
+}

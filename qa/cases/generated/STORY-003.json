@@ -1,0 +1,101 @@
+{
+  "story": "STORY-003",
+  "count": 2,
+  "cases": [
+    {
+      "id": "SC-003-01",
+      "scenario_id": "SC-003-01",
+      "story": "STORY-003",
+      "title": "同名分类可在两个方向共存",
+      "tags": [
+        "smoke"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "category.kind": "expense"
+          }
+        },
+        {
+          "desc": "创建收入分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind income",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "category.kind": "income"
+          }
+        },
+        {
+          "desc": "按支出方向过滤",
+          "cmd": "category list --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1,
+            "categories.0.kind": "expense"
+          }
+        },
+        {
+          "desc": "按收入方向过滤",
+          "cmd": "category list --kind income",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1,
+            "categories.0.kind": "income"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-003-02",
+      "scenario_id": "SC-003-02",
+      "story": "STORY-003",
+      "title": "同方向重复分类被拒绝",
+      "tags": [
+        "negative"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "再次创建同名同方向分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 2,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "VALIDATION"
+          }
+        },
+        {
+          "desc": "确认支出分类仍只有一条",
+          "cmd": "category list --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1
+          }
+        }
+      ]
+    }
+  ]
+}

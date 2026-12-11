@@ -28,6 +28,10 @@ backups/
 .env
 .env.local
 
+# 测试框架运行产物（场景与生成的用例要入库，运行数据不入库）
+qa/.runs/
+qa/reports/
+
 # 编辑器
 .idea/
 .vscode/

@@ -1,0 +1,135 @@
+{
+  "story": "STORY-002",
+  "count": 3,
+  "cases": [
+    {
+      "id": "SC-002-01",
+      "scenario_id": "SC-002-01",
+      "story": "STORY-002",
+      "title": "创建并列出多个账户",
+      "tags": [
+        "smoke"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "account.kind": "cash",
+            "account.id": 1
+          }
+        },
+        {
+          "desc": "创建银行卡账户",
+          "cmd": "account add --name 招行卡 --kind bank",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "account.kind": "bank",
+            "account.id": 2
+          }
+        },
+        {
+          "desc": "列出账户",
+          "cmd": "account list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 2,
+            "accounts.0.name": "现金",
+            "accounts.1.name": "招行卡",
+            "accounts.1.kind": "bank"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-002-02",
+      "scenario_id": "SC-002-02",
+      "story": "STORY-002",
+      "title": "重复创建同名账户被拒绝",
+      "tags": [
+        "negative"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "再次创建同名账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 2,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "VALIDATION"
+          }
+        },
+        {
+          "desc": "确认账户只有一个",
+          "cmd": "account list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-002-03",
+      "scenario_id": "SC-002-03",
+      "story": "STORY-002",
+      "title": "引用不存在的账户被拒绝",
+      "tags": [
+        "negative"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建支出分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "用不存在的账户记账",
+          "cmd": "expense add --amount 10 --date 2026-12-01 --account 不存在的卡 --category 餐饮",
+          "expect_exit": 3,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "NOT_FOUND"
+          }
+        },
+        {
+          "desc": "确认没有账目写入",
+          "cmd": "tx list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 0
+          }
+        }
+      ]
+    }
+  ]
+}

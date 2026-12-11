@@ -17,8 +17,10 @@ bookkeeping/
 │  │  ├─ tables.py          SQLAlchemy 表定义（结构唯一来源）
 │  │  └─ database.py        建库、会话、迁移升级、备份/还原
 │  ├─ services/ledger.py    账本用例：记账、转账、余额、统计
+│  ├─ cli.py                命令行适配层（黑盒入口，输出 JSON）
 │  └─ migrations/           Alembic 迁移脚本
-├─ tests/                   pytest 用例
+├─ tests/                   pytest 单元测试
+├─ qa/                      自动化测试框架（独立黑盒，见 qa/README.md）
 ├─ alembic.ini              迁移命令行配置
 └─ pyproject.toml           依赖与工具配置
 ```
@@ -63,6 +65,34 @@ $env:Path = "$PWD\..\.tools\git\cmd;$PWD\.venv\Scripts;$env:Path"
 ```
 
 > `.tools`、`.venv` 都在工作区里，不进版本库；换机器需要重新安装/重建。
+
+## 命令行接口
+
+核心层之上有一层薄薄的黑盒入口，既方便日常快速记账，也是自动化测试的被测对象：
+
+```powershell
+python -m bookkeeping account add --name 现金
+python -m bookkeeping category add --name 餐饮 --kind expense
+python -m bookkeeping expense add --amount 35.50 --date 2026-12-01 --account 现金 --category 餐饮 --note 午饭
+python -m bookkeeping balance --account 现金
+python -m bookkeeping summary --start 2026-12-01 --end 2026-12-31
+```
+
+约定：stdout 只有一行 JSON，stderr 只放内部异常堆栈；退出码 `0` 成功、
+`2` 校验失败、`3` 引用对象不存在、`1` 内部错误。默认库路径可用
+`BOOKKEEPING_DATA_DIR` 覆盖，测试就是靠它做到用例之间互不干扰。
+
+## 自动化测试
+
+两套，职责不同：
+
+| 套件 | 位置 | 跑法 | 验证对象 |
+|---|---|---|---|
+| 单元测试 | `tests/` | `pytest` | 领域模型、服务层、迁移与备份 |
+| 自动化测试 | `qa/` | `python -m qa run` | 命令行契约：回显 JSON + 退出码 |
+
+`qa/` 是独立黑盒框架，只依赖标准库，按「故事 → 场景 → 用例」组织，
+断言写成 `(预期值, 实际值)` 对比，详见 [qa/README.md](qa/README.md)。
 
 ## 数据放在哪
 

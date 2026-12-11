@@ -1,0 +1,386 @@
+{
+  "story": "STORY-001",
+  "count": 7,
+  "cases": [
+    {
+      "id": "SC-001-01",
+      "scenario_id": "SC-001-01",
+      "story": "STORY-001",
+      "title": "记录一笔支出后余额变负",
+      "tags": [
+        "smoke",
+        "money"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "account.name": "现金",
+            "account.kind": "cash"
+          }
+        },
+        {
+          "desc": "创建支出分类「餐饮」",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "category.name": "餐饮",
+            "category.kind": "expense"
+          }
+        },
+        {
+          "desc": "记录 35.50 元午餐",
+          "cmd": "expense add --amount 35.50 --date 2026-12-01 --account 现金 --category 餐饮 --note 午饭",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "transaction.kind": "expense",
+            "transaction.amount": "35.50",
+            "transaction.amount_cents": 3550,
+            "transaction.occurred_on": "2026-12-01",
+            "transaction.note": "午饭"
+          }
+        },
+        {
+          "desc": "查询现金余额",
+          "cmd": "balance --account 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "account": "现金",
+            "balance": "-35.50",
+            "balance_cents": -3550
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-02-01",
+      "scenario_id": "SC-001-02",
+      "story": "STORY-001",
+      "title": "记录收入后余额增加 [整千]",
+      "tags": [
+        "money",
+        "boundary"
+      ],
+      "data": {
+        "label": "整千",
+        "amount": "8000",
+        "shown": "8000.00",
+        "cents": 800000,
+        "balance": "8000.00"
+      },
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建收入分类「工资」",
+          "cmd": "category add --name 工资 --kind income",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "记录 8000 元收入",
+          "cmd": "income add --amount 8000 --date 2026-12-10 --account 现金 --category 工资",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "transaction.kind": "income",
+            "transaction.amount": "8000.00",
+            "transaction.amount_cents": 800000
+          }
+        },
+        {
+          "desc": "查询余额",
+          "cmd": "balance --account 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "balance": "8000.00",
+            "balance_cents": 800000
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-02-02",
+      "scenario_id": "SC-001-02",
+      "story": "STORY-001",
+      "title": "记录收入后余额增加 [一分]",
+      "tags": [
+        "money",
+        "boundary"
+      ],
+      "data": {
+        "label": "一分",
+        "amount": "0.01",
+        "shown": "0.01",
+        "cents": 1,
+        "balance": "0.01"
+      },
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建收入分类「工资」",
+          "cmd": "category add --name 工资 --kind income",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "记录 0.01 元收入",
+          "cmd": "income add --amount 0.01 --date 2026-12-10 --account 现金 --category 工资",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "transaction.kind": "income",
+            "transaction.amount": "0.01",
+            "transaction.amount_cents": 1
+          }
+        },
+        {
+          "desc": "查询余额",
+          "cmd": "balance --account 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "balance": "0.01",
+            "balance_cents": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-03-01",
+      "scenario_id": "SC-001-03",
+      "story": "STORY-001",
+      "title": "非法金额被拒绝 [零]",
+      "tags": [
+        "negative"
+      ],
+      "data": {
+        "label": "零",
+        "amount": "0"
+      },
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建支出分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "以非法金额 0 记账",
+          "cmd": "expense add --amount 0 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect_exit": 2,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "VALIDATION"
+          }
+        },
+        {
+          "desc": "确认没有写入任何账目",
+          "cmd": "tx list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-03-02",
+      "scenario_id": "SC-001-03",
+      "story": "STORY-001",
+      "title": "非法金额被拒绝 [负数]",
+      "tags": [
+        "negative"
+      ],
+      "data": {
+        "label": "负数",
+        "amount": "-1"
+      },
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建支出分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "以非法金额 -1 记账",
+          "cmd": "expense add --amount -1 --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect_exit": 2,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "VALIDATION"
+          }
+        },
+        {
+          "desc": "确认没有写入任何账目",
+          "cmd": "tx list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-03-03",
+      "scenario_id": "SC-001-03",
+      "story": "STORY-001",
+      "title": "非法金额被拒绝 [非数字]",
+      "tags": [
+        "negative"
+      ],
+      "data": {
+        "label": "非数字",
+        "amount": "abc"
+      },
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建支出分类",
+          "cmd": "category add --name 餐饮 --kind expense",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "以非法金额 abc 记账",
+          "cmd": "expense add --amount abc --date 2026-12-01 --account 现金 --category 餐饮",
+          "expect_exit": 2,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "VALIDATION"
+          }
+        },
+        {
+          "desc": "确认没有写入任何账目",
+          "cmd": "tx list",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true,
+            "count": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-001-04",
+      "scenario_id": "SC-001-04",
+      "story": "STORY-001",
+      "title": "分类方向不匹配被拒绝",
+      "tags": [
+        "negative"
+      ],
+      "data": null,
+      "steps": [
+        {
+          "desc": "创建现金账户",
+          "cmd": "account add --name 现金",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "创建收入分类「工资」",
+          "cmd": "category add --name 工资 --kind income",
+          "expect_exit": 0,
+          "dir": "default",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "desc": "拿收入分类记支出",
+          "cmd": "expense add --amount 10 --date 2026-12-01 --account 现金 --category 工资",
+          "expect_exit": 3,
+          "dir": "default",
+          "expect": {
+            "ok": false,
+            "error_code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  ]
+}
